@@ -1,0 +1,41 @@
+# Graph Database & Knowledge Representation (Zep approach)
+neo4j>=4.4.0  # Temporal knowledge graph storage
+sqlalchemy>=1.4.0  # Metadata and profile storage
+pgvector>=0.6.0  # Vector similarity search (MemMachine uses PostgreSQL + pgvector)
+
+# Embeddings & ML (Zep & MemMachine)
+sentence-transformers>=2.2.0  # Entity and fact embeddings
+faiss-cpu>=1.7.0  # Vector similarity search
+scikit-learn>=1.0.0  # Clustering and ML algorithms
+spacy>=3.4.0  # NLP processing and entity extraction
+numpy>=1.21.0  # Numerical computations
+
+# API and Web Framework (Production-ready)
+fastapi>=0.85.0  # REST API server
+uvicorn>=0.18.0  # ASGI server
+pydantic>=1.10.0  # Data validation and settings
+aiohttp>=3.8.0  # Async HTTP client
+python-multipart>=0.0.5  # File upload support
+
+# Storage, Caching & Sync
+redis>=4.3.0  # Caching and session management
+cryptography>=38.0.0  # Encryption for portable storage
+boto3>=1.26.0  # Optional cloud backup (MemMachine approach)
+
+# UI and Hardware Interface
+pyqt5>=5.15.0  # Hardware interface UI
+webview>=0.6.0  # Cross-platform web UI
+jinja2>=3.0.0  # Template rendering for web interface
+
+# Enhanced Retrieval & Reranking (MemMachine)
+cohere>=4.0.0  # Reranking API (or equivalent)
+lucene>=8.0.0  # Full-text search capabilities
+
+# Temporal Processing (Zep bi-temporal model)
+python-dateutil>=2.8.0  # Advanced date parsing
+pytz>=2022.0  # Timezone handling
+
+# Existing dependencies
+requests>=2.28.0
+urllib3>=1.26.0
+python-dotenv>=0.19.0
