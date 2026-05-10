@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 MemoryBrain - 智能记忆管理系统</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- 自定义样式 -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- 顶部导航栏 -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+            <div class="container">
+                <a class="navbar-brand" href="/">
+                    <i class="fas fa-brain me-2"></i>
+                    MemoryBrain
+                </a>
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="#" id="statsBtn">
+                        <i class="fas fa-chart-bar me-1"></i>
+                        统计信息
+                    </a>
+                    <a class="nav-link" href="#" id="settingsBtn">
+                        <i class="fas fa-cog me-1"></i>
+                        设置
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container">
+            <div class="row">
+                <!-- 左侧面板：文件上传和记忆摄入 -->
+                <div class="col-lg-6">
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">
+                                <i class="fas fa-upload me-2"></i>
+                                文件上传
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- 文件上传区域 -->
+                            <div class="upload-area" id="uploadArea">
+                                <div class="text-center">
+                                    <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                    <h6>拖拽文件到此处或点击选择</h6>
+                                    <p class="text-muted small">
+                                        支持 PDF、Markdown、纯文本文件<br>
+                                        主要用于大模型对话转录文件
+                                    </p>
+                                    <input type="file" id="fileInput" class="d-none" accept=".pdf,.md,.markdown,.txt">
+                                    <button class="btn btn-outline-primary btn-sm" id="selectFileBtn">
+                                        选择文件
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 文件信息展示 -->
+                            <div id="fileInfo" class="mt-3" style="display: none;">
+                                <div class="alert alert-info">
+                                    <h6 class="alert-heading">
+                                        <i class="fas fa-file me-2"></i>
+                                        <span id="fileName"></span>
+                                    </h6>
+                                    <p class="mb-0 small" id="fileDetails"></p>
+                                </div>
+                            </div>
+
+                            <!-- 内容预览 -->
+                            <div id="contentPreview" class="mt-3" style="display: none;">
+                                <h6>内容预览</h6>
+                                <div class="border rounded p-3 bg-light" style="max-height: 200px; overflow-y: auto;">
+                                    <pre id="previewContent" class="small mb-0"></pre>
+                                </div>
+                                <div class="mt-2">
+                                    <button class="btn btn-success btn-sm" id="saveMemoryBtn">
+                                        <i class="fas fa-save me-1"></i>
+                                        保存为记忆
+                                    </button>
+                                    <button class="btn btn-outline-secondary btn-sm" id="editContentBtn">
+                                        <i class="fas fa-edit me-1"></i>
+                                        编辑内容
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 手动输入记忆 -->
+                    <div class="card">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">
+                                <i class="fas fa-keyboard me-2"></i>
+                                手动输入记忆
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="manualContent" class="form-label">对话内容</label>
+                                <textarea class="form-control" id="manualContent" rows="6"
+                                          placeholder="粘贴或输入对话内容..."></textarea>
+                            </div>
+
+                            <!-- 元数据配置 -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="platform" class="form-label">AI模型</label>
+                                    <select class="form-select" id="platform">
+                                        <option value="gpt-4">GPT-4</option>
+                                        <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                                        <option value="claude-3">Claude 3</option>
+                                        <option value="gemini">Gemini</option>
+                                        <option value="other">其他</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="importance" class="form-label">重要性</label>
+                                    <select class="form-select" id="importance">
+                                        <option value="高">高</option>
+                                        <option value="中" selected>中</option>
+                                        <option value="低">低</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="tags" class="form-label">标签</label>
+                                    <input type="text" class="form-control" id="tags"
+                                           placeholder="用逗号分隔，如：工作,学习,技术">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="location" class="form-label">位置</label>
+                                    <input type="text" class="form-control" id="location"
+                                           placeholder="如：在线对话、会议记录等">
+                                </div>
+                            </div>
+
+                            <button class="btn btn-primary" id="saveManualBtn">
+                                <i class="fas fa-save me-2"></i>
+                                保存记忆
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧面板：记忆管理 -->
+                <div class="col-lg-6">
+                    <!-- 搜索和过滤 -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">
+                                <i class="fas fa-search me-2"></i>
+                                搜索记忆
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="searchInput"
+                                               placeholder="搜索记忆内容...">
+                                        <button class="btn btn-outline-primary" type="button" id="searchBtn">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <select class="form-select" id="tagFilter">
+                                        <option value="">所有标签</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 记忆列表 -->
+                    <div class="card">
+                        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="fas fa-list me-2"></i>
+                                记忆列表
+                            </h5>
+                            <span class="badge bg-primary" id="memoryCount">0</span>
+                        </div>
+                        <div class="card-body">
+                            <div id="memoryList" style="max-height: 600px; overflow-y: auto;">
+                                <!-- 记忆项将通过JavaScript动态添加 -->
+                                <div class="text-center text-muted py-5">
+                                    <i class="fas fa-inbox fa-2x mb-3"></i>
+                                    <p>暂无记忆数据</p>
+                                    <p class="small">上传文件或手动输入来开始记录记忆</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：统计信息 -->
+    <div class="modal fade" id="statsModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        系统统计
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="statsContent">
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">加载中...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：编辑内容 -->
+    <div class="modal fade" id="editModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit me-2"></i>
+                        编辑内容
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea class="form-control" id="editContent" rows="15"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="saveEditBtn">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- 自定义JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

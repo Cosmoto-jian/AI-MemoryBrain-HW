@@ -149,7 +149,6 @@ class MemoryBrain:
         task_thread = threading.Thread(target=run_periodic_tasks, daemon=True)
         task_thread.start()
 
-    @DataValidator.validate_memory_content
     def ingest_conversation(self, content: str, metadata: Dict[str, Any] = None) -> str:
         """摄入对话记忆（增强版）"""
         if metadata is None:
@@ -157,6 +156,8 @@ class MemoryBrain:
 
         try:
             # 验证输入
+            if not DataValidator.validate_memory_content(content):
+                raise ValueError("记忆内容无效或太短")
             content = DataValidator.sanitize_text(content)
             if not DataValidator.validate_metadata(metadata):
                 raise ValueError("无效的元数据")

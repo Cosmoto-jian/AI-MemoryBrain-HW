@@ -7,7 +7,7 @@ MemoryBrain Memory Compression
 import json
 import zlib
 import numpy as np
-from typing import Dict, Any, Tuple
+from typing import Dict, Any, Tuple, List
 from datetime import datetime
 import uuid
 

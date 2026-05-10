@@ -1,0 +1,38 @@
+{
+  "compression": {
+    "enabled": true,
+    "level": 6,
+    "algorithm": "zlib",
+    "min_size_threshold": 1024
+  },
+  "backup": {
+    "enabled": true,
+    "frequency": "daily",
+    "retention_days": 30,
+    "auto_cleanup": true,
+    "compression": true,
+    "backup_metadata": true
+  },
+  "archive": {
+    "enabled": true,
+    "threshold_days": 90,
+    "archive_clusters": true,
+    "archive_contexts": true,
+    "preserve_relationships": true
+  },
+  "index": {
+    "rebuild_strategy": "incremental",
+    "auto_rebuild_threshold": 0.5,
+    "cache_embeddings": true,
+    "index_compression": false,
+    "faiss_index_type": "FlatIP"
+  },
+  "performance": {
+    "max_memory_usage": 1024,
+    "query_timeout": 30,
+    "batch_size": 1000,
+    "async_processing": true,
+    "cache_size": 100
+  },
+  "last_updated": "2026-05-07T16:49:25.909452"
+}

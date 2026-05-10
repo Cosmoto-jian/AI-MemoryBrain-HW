@@ -19,7 +19,7 @@ class MemoryEmbedder:
     def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
         self.model_name = model_name
         self.embedding_model = SentenceTransformer(model_name)
-        self.dimension = self.embedding_model.get_sentence_embedding_dimension()
+        self.dimension = self.embedding_model.get_embedding_dimension()
 
     def encode_text(self, text: str) -> np.ndarray:
         """编码文本为向量"""

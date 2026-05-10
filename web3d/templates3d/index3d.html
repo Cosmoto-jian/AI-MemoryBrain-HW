@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 MemoryBrain 3D - Creative Memory Network</title>
+
+    <!-- Three.js 3D Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Tween.js Animation Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
+    <!-- Fonts and Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Times+New+Roman:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Custom Styles -->
+    <link href="{{ url_for('static', filename='css/style3d.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- 背景粒子效果 -->
+    <div id="particle-background"></div>
+
+    <!-- 主容器 -->
+    <div class="container-fluid vh-100 d-flex flex-column">
+        <!-- Application Header -->
+    <header class="app-header">
+        <div class="brand">
+            <h1>MemoryBrain 3D</h1>
+            <span class="version">Professional</span>
+        </div>
+
+        <nav class="nav-tabs" role="tablist" aria-label="View Options">
+            <button class="nav-tab active" role="tab" aria-selected="true" data-view="network">
+                <i class="fas fa-project-diagram"></i>
+                <span>Network</span>
+            </button>
+            <button class="nav-tab" role="tab" aria-selected="false" data-view="timeline">
+                <i class="fas fa-clock"></i>
+                <span>Timeline</span>
+            </button>
+            <button class="nav-tab" role="tab" aria-selected="false" data-view="analytics">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </button>
+        </nav>
+
+        <div class="header-actions">
+            <button class="btn btn-outline btn-icon" title="Settings">
+                <i class="fas fa-cog"></i>
+            </button>
+            <button class="btn btn-outline btn-icon" title="Help">
+                <i class="fas fa-question-circle"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+        <!-- Control Sidebar -->
+        <aside class="control-sidebar" aria-label="Memory Controls">
+            <div class="sidebar-section">
+                <h3>Upload & Import</h3>
+                <div class="upload-container">
+                    <input type="file" id="fileUpload" class="d-none" accept=".pdf,.md,.markdown,.txt" multiple>
+                    <button id="uploadBtn" class="btn btn-primary w-full">
+                        <i class="fas fa-file-upload"></i>
+                        <span>Upload Documents</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Search & Filter</h3>
+                <div class="form-group">
+                    <label for="searchInput" class="form-label">Search Memories</label>
+                    <div class="search-container">
+                        <input type="text" id="searchInput" class="form-input" placeholder="Search memory nodes..." aria-describedby="search-help">
+                        <button id="searchBtn" class="btn btn-secondary btn-icon btn-sm">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <small id="search-help" class="sr-only">Enter keywords to search through memory content and metadata</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="themeFilter" class="form-label">Filter by Theme</label>
+                    <select id="themeFilter" class="form-select">
+                        <option value="">All Themes</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Network Statistics</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-value" id="totalNodes">0</span>
+                        <span class="stat-label">Memory Nodes</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="totalConnections">0</span>
+                        <span class="stat-label">Connections</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="networkDensity">0</span>
+                        <span class="stat-label">Network Density</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="avgConnections">0</span>
+                        <span class="stat-label">Avg Connections</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Canvas Area -->
+        <div class="canvas-area">
+            <div class="canvas-container">
+                <canvas id="renderCanvas" aria-label="3D Memory Network Visualization" role="img"></canvas>
+            </div>
+        </div>
+
+        <!-- Details Panel -->
+        <aside id="infoPanel" class="details-panel" aria-label="Memory Details" role="region">
+            <div class="panel-header">
+                <h3 id="nodeTitle">Select Memory Node</h3>
+                <button id="closePanel" class="btn btn-ghost btn-icon btn-sm" aria-label="Close details panel">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="panel-content">
+                <div id="nodeDetails" class="node-details">
+                    <div class="detail-section">
+                        <h4><i class="fas fa-file-alt"></i> Content</h4>
+                        <p id="nodeContent" class="detail-text">Click any node to view detailed information</p>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4><i class="fas fa-tags"></i> Tags</h4>
+                        <div id="nodeTags" class="tag-container">
+                            <span class="badge badge-secondary">Select a node</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4><i class="fas fa-link"></i> Connections</h4>
+                        <div id="nodeConnections" class="connection-list">
+                            <p class="detail-text">No connection information</p>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4><i class="fas fa-info-circle"></i> Metadata</h4>
+                        <div id="nodeMetadata" class="metadata">
+                            <p class="detail-text">Select node to view metadata</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+            <!-- 时间轴控制器 -->
+            <div id="timelineControl" class="timeline-control">
+                <div class="timeline-header">
+                    <h4><i class="fas fa-clock"></i> Timeline</h4>
+                    <button id="closeTimeline" class="close-btn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="timeline-container">
+                    <div id="timelineSlider" class="timeline-slider">
+                        <input type="range" min="0" max="100" value="100" class="slider">
+                    </div>
+                    <div id="timelineLabels" class="timeline-labels">
+                        <span class="timeline-label">30天前</span>
+                        <span class="timeline-label">15天前</span>
+                        <span class="timeline-label">今天</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Panel -->
+            <div id="statsPanel" class="stats-panel">
+                <div class="stats-header">
+                    <h4><i class="fas fa-chart-line"></i> Network Statistics</h4>
+                    <button id="closeStats" class="close-btn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="stats-content">
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalNodes">0</span>
+                        <span class="stat-label">Memory Nodes</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalConnections">0</span>
+                        <span class="stat-label">Connections</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="networkDensity">0</span>
+                        <span class="stat-label">Network Density</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="avgConnections">0</span>
+                        <span class="stat-label">Avg Connections</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <!-- Status Bar -->
+    <footer class="status-bar">
+        <div class="status-section">
+            <div class="status-item">
+                <span class="status-label">Nodes:</span>
+                <span class="status-value" id="nodeCount">0</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Connections:</span>
+                <span class="status-value" id="connectionCount">0</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Performance:</span>
+                <span class="status-value" id="fpsCounter">60 FPS</span>
+            </div>
+        </div>
+
+        <div class="status-section">
+            <div class="loading-indicator" id="loadingIndicator">
+                <div class="loading-spinner" aria-hidden="true"></div>
+                <span>Processing memory data...</span>
+            </div>
+        </div>
+
+        <div class="status-section">
+            <div class="status-item">
+                <span class="status-label">Last Updated:</span>
+                <span class="status-value" id="lastUpdate">Just now</span>
+            </div>
+            <button class="btn btn-ghost btn-icon btn-sm" aria-label="Refresh data">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+        </div>
+    </footer>
+    </div>
+
+    <!-- 操作提示 -->
+    <div id="tooltip" class="tooltip"></div>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="brain-animation">
+                <i class="fas fa-brain"></i>
+            </div>
+            <h2>MemoryBrain 3D</h2>
+            <p>Initializing Memory Network...</p>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 核心JavaScript -->
+    <script src="{{ url_for('static', filename='js/three3d.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app3d.js') }}"></script>
+
+    <script>
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', function() {
+            // 隐藏加载屏幕
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                }, 500);
+            }, 2000);
+
+            // 初始化3D场景
+            initMemoryBrain3D();
+        });
+    </script>
+</body>
+</html>
